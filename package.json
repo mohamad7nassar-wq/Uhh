@@ -1,0 +1,9 @@
+{
+  "name": "tap-counter-studio-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tap Counter Studio static website",
+  "devDependencies": {
+    "@ffmpeg/ffmpeg": "0.12.10"
+  }
+}

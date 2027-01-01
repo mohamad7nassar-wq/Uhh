@@ -1,0 +1,46 @@
+name: Deploy Tap Counter Studio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install matching FFmpeg worker package
+        run: npm install --no-audit --no-fund
+      - name: Assemble the deployable website
+        run: |
+          mkdir -p _site/ffmpeg
+          cp index.html _site/index.html
+          cp node_modules/@ffmpeg/ffmpeg/dist/esm/*.js _site/ffmpeg/
+          cp node_modules/@ffmpeg/ffmpeg/dist/esm/package.json _site/ffmpeg/ || true
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
